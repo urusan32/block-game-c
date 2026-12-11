@@ -28,11 +28,34 @@ Music app_music(const App *a)
     }
 }
 
+/* Stops what held keys are doing to the game; the keys themselves stay held. */
 static void release_keys(App *a)
 {
-    a->held_left = a->held_right = false;
     a->repeat_dir = 0;
     a->game.soft_drop = false;
+}
+
+/* Keys still held when the game resumes take effect again, as if just pressed,
+ * but without the immediate sideways step. */
+static void resume_keys(App *a)
+{
+    bool last = a->last_side < 0 ? a->held_left : a->held_right;
+    bool other = a->last_side < 0 ? a->held_right : a->held_left;
+    a->repeat_dir = last ? a->last_side : other ? -a->last_side : 0;
+    a->repeat_ms = REPEAT_DELAY_MS;
+    a->game.soft_drop = a->held_down;
+}
+
+static void track_key(App *a, int key, bool down)
+{
+    if (key == KEY_LEFT || key == KEY_RIGHT) {
+        int dir = key == KEY_LEFT ? -1 : 1;
+        *(dir < 0 ? &a->held_left : &a->held_right) = down;
+        if (down)
+            a->last_side = dir;
+    } else if (key == KEY_DOWN) {
+        a->held_down = down;
+    }
 }
 
 static void start_game(App *a)
@@ -69,7 +92,6 @@ static void check_game_over(App *a)
 
 static void sideways_key(App *a, int dir, bool down)
 {
-    *(dir < 0 ? &a->held_left : &a->held_right) = down;
     if (down) {
         game_move(&a->game, dir);
         a->repeat_dir = dir;
@@ -171,6 +193,7 @@ static void game_over_key(App *a, int key)
 
 void app_key(App *a, int key, bool down)
 {
+    track_key(a, key, down);
     if (a->screen == SCREEN_PLAYING) {
         playing_key(a, key, down);
         check_game_over(a);
@@ -187,9 +210,10 @@ void app_key(App *a, int key, bool down)
             show_menu(a);
         break;
     case SCREEN_PAUSED:
-        if (key == KEY_ESC || key == 'P')
+        if (key == KEY_ESC || key == 'P') {
             a->screen = SCREEN_PLAYING;
-        else if (key == 'Q')
+            resume_keys(a);
+        } else if (key == 'Q')
             show_menu(a);
         break;
     default: break;

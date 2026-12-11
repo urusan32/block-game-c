@@ -26,6 +26,12 @@ static int key_code(const char *s)
     exit(2);
 }
 
+static void bad_command(const char *line)
+{
+    fprintf(stderr, "driver: bad command %s", line);
+    exit(2);
+}
+
 static void print_state(App *a)
 {
     static const char *SCREENS[] = {"menu", "playing", "paused", "game over", "high scores", "options"};
@@ -86,10 +92,17 @@ int main(int argc, char **argv)
         } else if (!strcmp(cmd, "wait")) {
             app_update(&app, atoi(x));
         } else if (!strcmp(cmd, "board")) {
+            char *end;
+            long row = strtol(x, &end, 10);
+            if (end == x || *end || row < 0 || row >= ROWS || strlen(y) != COLS || strspn(y, ".#") != COLS)
+                bad_command(line);
             for (int c = 0; c < COLS; c++)
-                app.game.board[atoi(x)][c] = y[c] == '#' ? 1 : 0;
+                app.game.board[row][c] = y[c] == '#' ? 1 : 0;
         } else if (!strcmp(cmd, "spawn")) {
-            game_spawn(&app.game, (int)(strchr(LETTERS, *x) - LETTERS));
+            const char *shape = strchr(LETTERS, *x);
+            if (strlen(x) != 1 || !shape)
+                bad_command(line);
+            game_spawn(&app.game, (int)(shape - LETTERS));
             app_update(&app, 0);
         } else if (!strcmp(cmd, "score")) {
             app.game.score = atol(x);
@@ -97,8 +110,7 @@ int main(int argc, char **argv)
             app.game.lines = atoi(x);
             app.game.level = app.game.start_level + app.game.lines / 10;
         } else if (strcmp(cmd, "state") != 0) {
-            fprintf(stderr, "driver: bad command %s", line);
-            return 2;
+            bad_command(line);
         }
         print_state(&app);
     }

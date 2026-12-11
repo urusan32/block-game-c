@@ -32,7 +32,9 @@ typedef struct {
     int music_volume;       /* 0-10 */
     int start_level;        /* 0-9 */
 
-    bool held_left, held_right;
+    /* Keys physically held now, on any screen, so they work again on resume. */
+    bool held_left, held_right, held_down;
+    int last_side;              /* -1 or +1: the sideways key pressed most recently */
     int repeat_dir, repeat_ms;  /* sideways auto-repeat: direction, time to next move */
 
     bool entering;          /* game over screen is asking for initials */

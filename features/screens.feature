@@ -41,6 +41,59 @@ Feature: Menus, pause and options
       | Esc |
       | P   |
 
+  Scenario: Down held through a pause soft drops again on resume
+    Given a new game
+    And the falling piece is O
+    When the player holds Down
+    And the player presses P
+    Then the gravity interval is 800 ms
+    When the player presses P
+    Then the gravity interval is 50 ms
+    When 50 ms pass
+    Then the piece is at columns 4-5 and rows 1-2
+
+  Scenario: An arrow held through a pause repeats again after the delay
+    Given a new game
+    And the falling piece is O
+    When the player holds Left
+    And the player presses P
+    And the player presses P
+    Then the piece is at columns 3-4 and rows 0-1
+    When 169 ms pass
+    Then the piece is at columns 3-4 and rows 0-1
+    When 1 ms pass
+    Then the piece is at columns 2-3 and rows 0-1
+
+  Scenario: An arrow pressed during a pause repeats on resume
+    Given a new game
+    And the falling piece is O
+    When the player presses P
+    And the player holds Right
+    And the player presses P
+    Then the piece is at columns 4-5 and rows 0-1
+    When 170 ms pass
+    Then the piece is at columns 5-6 and rows 0-1
+
+  Scenario: An arrow let go during a pause stops repeating
+    Given a new game
+    And the falling piece is O
+    When the player holds Left
+    And the player presses P
+    And the player lets go of Left
+    And the player presses P
+    And 500 ms pass
+    Then the piece is at columns 3-4 and rows 0-1
+
+  Scenario: The most recently pressed arrow wins on resume
+    Given a new game
+    And the falling piece is O
+    When the player holds Left
+    And the player presses P
+    And the player holds Right
+    And the player presses P
+    And 170 ms pass
+    Then the piece is at columns 4-5 and rows 0-1
+
   Scenario: Quitting from the pause screen
     Given a new game
     And the score is 5000

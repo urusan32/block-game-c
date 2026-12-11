@@ -41,7 +41,7 @@ Gravity interval in milliseconds by level:
 - Down arrow: soft drop (hold).
 - Space: hard drop.
 - Z: rotate counter-clockwise. X (or Up arrow): rotate clockwise.
-- Esc or P: pause / resume. While paused, Q quits to the main menu.
+- Esc or P: pause / resume. While paused, Q quits to the main menu. Keys still held when the game resumes work again: Down soft drops, and a held Left or Right (the most recently pressed, if both) repeats after the usual 170 ms delay, without an extra immediate move.
 - Menus: Up / Down arrows to choose, Enter to select, Esc to go back. On the options screen, Left / Right change a value, and Enter also switches on/off options.
 
 ### Screens

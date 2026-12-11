@@ -4,6 +4,8 @@
 
 #include <SDL.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 enum { MIN_FRAME_MS = 8, MAX_FRAME_MS = 100 };
@@ -43,9 +45,17 @@ int main(int argc, char **argv)
     }
     SDL_RenderSetLogicalSize(renderer, VIEW_W, VIEW_H);
 
-    char scores_path[4000];
+    /* Sized to fit: a cut-off path could name some other file and overwrite it. */
     char *dir = SDL_GetBasePath();
-    snprintf(scores_path, sizeof scores_path, "%sscores.txt", dir ? dir : "");
+    const char *base = dir ? dir : "";
+    size_t size = strlen(base) + sizeof "scores.txt";
+    char *scores_path = malloc(size);
+    if (!scores_path) {
+        fprintf(stderr, "block-game: out of memory\n");
+        SDL_Quit();
+        return 1;
+    }
+    snprintf(scores_path, size, "%sscores.txt", base);
     SDL_free(dir);
 
     static App app;
@@ -89,5 +99,6 @@ int main(int argc, char **argv)
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
+    free(scores_path);
     return 0;
 }
