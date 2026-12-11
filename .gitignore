@@ -1,0 +1,10 @@
+# Build output
+/block-game
+/build/
+
+# Local high scores (the .tmp file exists briefly while saving)
+/scores.txt
+/scores.txt.tmp
+
+# Python cache from the test steps
+__pycache__/
